@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 Mathematics Final Examination</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root { --primary: #1e293b; --accent: #2563eb; --success: #16a34a; --danger: #dc2626; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--primary); margin: 0; padding: 0; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        
+        #quiz-app > div { display: none; }
+        #quiz-app > div.active { display: block; }
+
+        .card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); text-align: center; }
+        .input-box { margin: 20px 0; text-align: left; max-width: 400px; margin-left: auto; margin-right: auto; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #475569; }
+        input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+        input:focus { border-color: var(--accent); }
+        
+        header { display: flex; justify-content: space-between; align-items: center; background: var(--primary); color: white; padding: 20px 30px; border-radius: 12px; position: sticky; top: 10px; z-index: 100; margin-bottom: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        #timer { font-weight: 800; font-family: 'Courier New', Courier, monospace; font-size: 1.4rem; background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 6px; }
+
+        .q-card { background: white; padding: 30px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #e2e8f0; transition: transform 0.2s; }
+        .q-text { font-weight: 700; font-size: 1.15rem; margin-bottom: 20px; color: #0f172a; line-height: 1.4; }
+        .options { display: grid; gap: 12px; }
+        .opt { padding: 14px 20px; border: 2px solid #f1f5f9; border-radius: 8px; cursor: pointer; text-align: left; background: white; font-size: 1rem; transition: all 0.2s; width: 100%; display: flex; align-items: center; }
+        .opt:hover:not(:disabled) { border-color: var(--accent); background: #f8fafc; }
+        
+        .opt.correct { background: #dcfce7 !important; border-color: var(--success) !important; color: #166534; font-weight: 700; }
+        .opt.wrong { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b; }
+        .explanation { margin-top: 20px; padding: 15px; background: #f8fafc; border-left: 5px solid var(--accent); display: none; border-radius: 6px; font-size: 1rem; line-height: 1.5; color: #334155; animation: fadeIn 0.3s ease-in; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn { background: var(--accent); color: white; padding: 14px 40px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 1.1rem; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        #score-display { font-size: 4rem; font-weight: 900; color: var(--accent); margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="quiz-app">
+    <!-- START SCREEN -->
+    <div id="screen-start" class="active">
+        <div class="card">
+            <h1 style="font-size: 2.5rem; margin-bottom: 10px;">Mathematics Final Assessment</h1>
+            <p style="color: #64748b; font-size: 1.2rem; margin-bottom: 30px;">Units 1 to 5 Comprehensive Exam</p>
+            <div style="background: #f1f5f9; padding: 20px; border-radius: 8px; margin-bottom: 30px; display: inline-block; text-align: left;">
+                <p><strong>Total Items:</strong> 100 Questions</p>
+                <p><strong>Time Limit:</strong> 200 Minutes</p>
+                <p><strong>Instructions:</strong> Answers are graded instantly upon selection.</p>
+            </div>
+            <div class="input-box">
+                <label>Full Name</label>
+                <input type="text" id="nameInput" placeholder="Enter your full name">
+            </div>
+            <div class="input-box">
+                <label>Student ID Number</label>
+                <input type="text" id="idInput" placeholder="Enter your ID number">
+            </div>
+            <button class="btn" onclick="startQuiz()">Begin Examination</button>
+        </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="screen-quiz">
+        <header>
+            <div id="student-info" style="font-size: 1.1rem; font-weight: 600;">Student Portal</div>
+            <div id="timer">200:00</div>
+        </header>
+        <div id="question-list"></div>
+        <div style="text-align: center; margin: 50px 0;">
+            <button class="btn" id="finishBtn" onclick="showResults()" style="background: #0f172a; width: 100%; max-width: 400px;">Submit Final Results</button>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="screen-result">
+        <div class="card">
+            <h1>Assessment Complete</h1>
+            <div id="score-display">0%</div>
+            <div id="summary-text" style="font-size: 1.2rem; margin-bottom: 30px;"></div>
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn" onclick="sendEmail()" style="background: var(--success);">Email Result to Instructor</button>
+                <button class="btn" onclick="location.reload()" style="background: #64748b;">Retake Examination</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { q: "What is the formal definition of a set in mathematics?", o: ["A collection of any objects", "A collection of well-defined objects", "A group of numbers only", "A list of names"], a: 1, e: "A set is defined as a collection of well-defined objects, where membership is clearly established." },
+        { q: "What are the individual objects contained within a set called?", o: ["Numbers", "Braces", "Elements or members", "Variables"], a: 2, e: "The individual objects that make up a set are referred to as elements or members." },
+        { q: "Which symbol is specifically used to enclose the members of a set?", o: "Square brackets [ ]", o: ["Square brackets [ ]", "Parentheses ( )", "Curly braces { }", "Angle brackets < >"], a: 2, e: "In mathematical notation, curly braces { } are used to denote the boundaries of a set." },
+        { q: "If 'a' is an element of set A, which notation correctly represents this relationship?", o: ["\\( a \\notin A \\)", "\\( a = A \\)", "\\( a \\in A \\)", "\\( A \\in a \\)"], a: 2, e: "The symbol \\( \\in \\) is used to indicate that an element belongs to a specific set." },
+        { q: "Which of the following examples represents a well-defined set?", o: ["The collection of all intelligent students in a class", "The collection of all talented writers", "The collection of whole numbers less than 4", "The collection of beautiful flowers"], a: 2, e: "A well-defined set must have objective criteria. 'Whole numbers less than 4' is specific and objective." },
+        { q: "What is the specific term for a set that contains no elements at all?", o: ["Zero set", "Empty set", "Full set", "Subset"], a: 1, e: "A set with no members is called an empty set or a null set." },
+        { q: "Which symbol is commonly used to represent an empty set?", o: ["{0}", "\\( \\emptyset \\)", "[ ]", "{0}"], a: 1, e: "The empty set is represented by the symbol \\( \\emptyset \\) or by empty curly braces { }." },
+        { q: "Under what condition are two sets considered to be equal?", o: ["They have different numbers of elements", "They contain exactly the same elements", "They share at least one common element", "They have no common elements"], a: 1, e: "Equality between sets requires that every element in one set is also present in the other." },
+        { q: "Set A is considered a subset of Set B if which condition is met?", o: ["Every element of A is also an element of B", "Set A has more elements than Set B", "Set B is an empty set", "The sets have no common elements"], a: 0, e: "A set is a subset if all its members are contained within a larger set." },
+        { q: "How many total subsets can be formed from the set {a, c}?", o: ["2", "3", "4", "5"], a: 2, e: "The subsets are \\( \\emptyset, \\{a\\}, \\{c\\}, \\text{ and } \\{a, c\\} \\), totaling 4." },
+        { q: "The union of sets A and B (\\( A \\cup B \\)) consists of all elements that are in:", o: ["Set A only", "Set B only", "Both Set A and Set B simultaneously", "Set A, or Set B, or both"], a: 3, e: "The union combines all unique elements from both sets into one collection." },
+        { q: "If A = {3, 4, 5, 6} and B = {4, 6, 8, 10}, what is the intersection \\( A \\cap B \\)?", o: ["{3, 4, 5, 6, 8, 10}", "{4, 6}", "{3, 5}", "{8, 10}"], a: 1, e: "The intersection consists only of elements that appear in both sets, which are 4 and 6." },
+        { q: "In a Venn diagram, the intersection of two sets is represented by:", o: ["The entire area of both circles", "The area outside the circles", "The overlapping region of the circles", "Only the left circle"], a: 2, e: "The overlapping middle section represents elements shared by both sets." },
+        { q: "For any given set A, what is the result of the intersection \\( A \\cap \\emptyset \\)?", o: ["Set A", "\\( \\emptyset \\)", "{0}", "{A}"], a: 1, e: "Intersecting any set with an empty set results in an empty set because there are no common elements." },
+        { q: "The mathematical process of subtracting 'b' from 'a' is equivalent to:", o: ["Subtracting negative b from a", "Adding the additive inverse of b to a", "Adding b to a", "Multiplying a by b"], a: 1, e: "Subtraction is defined as adding the opposite: \\( a - b = a + (-b) \\)." },
+        { q: "Which expression is equivalent to \\( a - b \\)?", o: ["a + b", "a + (-b)", "-(a + b)", "b - a"], a: 1, e: "This is the standard definition of subtraction using the additive inverse." },
+        { q: "Calculate the result of 4 minus 7.", o: ["3", "-3", "11", "-11"], a: 1, e: "Subtracting a larger number from a smaller one results in a negative value: -3." },
+        { q: "What is the result of 2 minus 6?", o: ["4", "-4", "8", "-8"], a: 1, e: "The difference between 2 and 6 is -4." },
+        { q: "Evaluate the expression: \\( 25 - (-30) \\).", o: ["-5", "5", "55", "-55"], a: 2, e: "Subtracting a negative number is equivalent to addition: \\( 25 + 30 = 55 \\)." },
+        { q: "Evaluate the expression: \\( -12 - (-18) \\).", o: ["-30", "30", "6", "-6"], a: 2, e: "This simplifies to \\( -12 + 18 \\), which equals 6." },
+        { q: "What is the result of \\( -21 - 12 \\)?", o: ["-9", "9", "-33", "33"], a: 2, e: "Subtracting 12 from -21 moves further in the negative direction to -33." },
+        { q: "Calculate the result of \\( -5 - (-6) \\).", o: ["-11", "11", "1", "-1"], a: 2, e: "This simplifies to \\( -5 + 6 \\), which equals 1." },
+        { q: "Dry ice melts at -109°F and boils at 109°F. What is the temperature difference in degrees?", o: ["0", "109", "218", "-218"], a: 2, e: "The difference is calculated as \\( 109 - (-109) = 109 + 109 = 218 \\)." },
+        { q: "A comparison of two quantities by the operation of division is known as a:", o: ["Ratio", "Proportion", "Rate", "Percent"], a: 0, e: "A ratio compares two numbers by showing how many times one value contains another." },
+        { q: "Which ratio is equivalent to 12:18?", o: ["1:2", "3:4", "2:3", "5:6"], a: 2, e: "Dividing both terms by the greatest common divisor (6) gives 2:3." },
+        { q: "A statement that two ratios are equal is called a:", o: ["Percent", "Proportion", "Rate", "Coordinate"], a: 1, e: "A proportion is an equation that sets two ratios equal to each other." },
+        { q: "Find the value of x in the proportion 3:5 = 12:x.", o: ["15", "20", "25", "30"], a: 1, e: "Cross-multiplying gives \\( 3x = 60 \\), so \\( x = 20 \\)." },
+        { q: "If 4 books cost 240 Birr, what is the cost of 7 books?", o: ["360 Birr", "400 Birr", "420 Birr", "480 Birr"], a: 2, e: "The cost per book is 60. Therefore, 7 books cost \\( 7 \times 60 = 420 \\) Birr." },
+        { q: "The word 'percent' literally means per:", o: ["10", "50", "100", "1000"], a: 2, e: "Percent comes from the Latin 'per centum', meaning per hundred." },
+        { q: "Express the fraction 3/5 as a percentage.", o: ["30%", "50%", "60%", "75%"], a: 2, e: "\\( 3/5 \times 100 = 60 \\), so it is 60%." },
+        { q: "What is 15% of 800?", o: ["80", "120", "150", "180"], a: 1, e: "\\( 0.15 \times 800 = 120 \\)." },
+        { q: "If 20 is 25% of a number, what is that number?", o: ["50", "80", "100", "120"], a: 1, e: "\\( 20 / 0.25 = 80 \\)." },
+        { q: "The price at which an item is purchased by a merchant is called the:", o: ["Selling Price", "Cost Price", "Profit", "Discount"], a: 1, e: "The Cost Price (CP) is the initial price paid to acquire the item." },
+        { q: "If the Selling Price is less than the Cost Price, the result is a:", o: ["Profit", "Gain", "Loss", "VAT"], a: 2, e: "A loss occurs whenever an item is sold for less than its purchase price." },
+        { q: "What is the formula for calculating Profit Percentage?", o: ["(Profit / Selling Price) * 100", "(Profit / Cost Price) * 100", "(Loss / Cost Price) * 100", "(Cost Price / Profit) * 100"], a: 1, e: "Profit percentage is always calculated relative to the Cost Price." },
+        { q: "A merchant buys an item for 1200 Birr and sells it for 1500 Birr. Calculate the profit.", o: ["200 Birr", "300 Birr", "400 Birr", "500 Birr"], a: 1, e: "Profit = Selling Price - Cost Price = \\( 1500 - 1200 = 300 \\)." },
+        { q: "An item with a Cost Price of 500 Birr is sold at a 10% loss. What is the Selling Price?", o: ["400 Birr", "450 Birr", "490 Birr", "550 Birr"], a: 1, e: "Loss is 50. Selling Price = \\( 500 - 50 = 450 \\)." },
+        { q: "The sum of money borrowed or deposited is known as the:", o: ["Interest", "Rate", "Principal", "Amount"], a: 2, e: "The Principal is the original amount of money invested or borrowed." },
+        { q: "What is the formula for Simple Interest?", o: ["(Principal * Rate * Time) / 100", "Principal + Rate + Time", "Principal - (Rate * Time)", "(Principal * Rate) / Time"], a: 0, e: "Simple Interest is calculated using the formula \\( I = PRT/100 \\)." },
+        { q: "Calculate the simple interest on 4000 Birr at a 5% rate for 3 years.", o: ["200 Birr", "400 Birr", "600 Birr", "800 Birr"], a: 2, e: "\\( (4000 \times 5 \times 3) / 100 = 600 \\)." },
+        { q: "The sum of the Principal and the Interest is called the:", o: ["Profit", "Rate", "Amount", "Compound"], a: 2, e: "Total Amount = Principal + Interest." },
+        { q: "Interest calculated on both the principal and previously earned interest is called:", o: ["Simple Interest", "Compound Interest", "VAT", "TOT"], a: 1, e: "Compound interest involves 'interest on interest'." },
+        { q: "What is the standard Value Added Tax (VAT) rate currently used in Ethiopia?", o: ["2%", "10%", "15%", "30%"], a: 2, e: "The standard VAT rate in Ethiopia is 15%." },
+        { q: "In the context of Ethiopian taxation, what does TOT stand for?", o: ["Total On Tax", "Turnover Tax", "Time Of Trade", "Tax On Turnover"], a: 1, e: "TOT stands for Turnover Tax." },
+        { q: "If an item costs 1000 Birr plus 15% VAT, what is the final price?", o: ["1015 Birr", "1150 Birr", "1500 Birr", "1050 Birr"], a: 1, e: "VAT = 150. Total = \\( 1000 + 150 = 1150 \\)." },
+        { q: "A reduction offered on the marked price of an item is called a:", o: ["Profit", "Commission", "Discount", "Premium"], a: 2, e: "A discount is a price reduction given to a buyer." },
+        { q: "An item is marked at 800 Birr and sold for 720 Birr. What is the discount amount?", o: ["40 Birr", "60 Birr", "80 Birr", "100 Birr"], a: 2, e: "\\( 800 - 720 = 80 \\)." },
+        { q: "What is the discount percentage if an 800 Birr item is sold for 720 Birr?", o: ["5%", "10%", "15%", "20%"], a: 1, e: "\\( 80 / 800 = 0.10 \\), which is 10%." },
+        { q: "Interest earned is 400 Birr over 2 years at a 10% simple rate. Find the principal.", o: ["1000 Birr", "2000 Birr", "3000 Birr", "4000 Birr"], a: 1, e: "\\( 400 = (P \times 10 \times 2) / 100 \\). Solving for P gives 2000." },
+        { q: "What is the name of the horizontal axis in the Cartesian coordinate plane?", o: ["Y-axis", "Origin", "X-axis", "Quadrant"], a: 2, e: "The horizontal axis is the X-axis." },
+        { q: "The point where the two axes intersect (0,0) is called the:", o: ["Vertex", "Origin", "Center", "Base"], a: 1, e: "The Origin is the central starting point of the coordinate system." },
+        { q: "In the coordinate pair (4, -3), the value -3 represents the:", o: ["X-coordinate", "Y-coordinate", "Slope", "Constant"], a: 1, e: "The second value in a coordinate pair is the y-coordinate." },
+        { q: "In which quadrant does the point (-3, 4) lie?", o: ["Quadrant I", "Quadrant II", "Quadrant III", "Quadrant IV"], a: 1, e: "X is negative and Y is positive in the second quadrant." },
+        { q: "In which quadrant are both the x and y coordinates negative?", o: ["Quadrant I", "Quadrant II", "Quadrant III", "Quadrant IV"], a: 2, e: "Both coordinates are negative in Quadrant III." },
+        { q: "Where does the point (5, 0) lie on the coordinate plane?", o: ["On the X-axis", "On the Y-axis", "At the Origin", "In Quadrant II"], a: 0, e: "Any point with a y-coordinate of 0 lies on the X-axis." },
+        { q: "An equation in the form ax + b = c is classified as a:", o: ["Quadratic Equation", "Linear Equation", "Ratio Equation", "Set Equation"], a: 1, e: "Equations where the variable has a power of 1 are linear equations." },
+        { q: "Solve the equation: x + 12 = 30.", o: ["12", "18", "42", "20"], a: 1, e: "\\( 30 - 12 = 18 \\)." },
+        { q: "Solve the equation: 3x - 5 = 10.", o: ["3", "4", "5", "15"], a: 2, e: "\\( 3x = 15 \\), so \\( x = 5 \\)." },
+        { q: "Solve the equation: x/2 + 4 = 10.", o: ["6", "10", "12", "14"], a: 2, e: "\\( x/2 = 6 \\), so \\( x = 12 \\)." },
+        { q: "When y is directly proportional to x, the relationship is written as:", o: ["y = x + k", "y = kx", "y = k / x", "y = x - k"], a: 1, e: "Direct proportion follows the linear model y = kx." },
+        { q: "If y = 3x and x = 4, what is the value of y?", o: ["7", "1", "12", "10"], a: 2, e: "\\( 3 \times 4 = 12 \\)." },
+        { q: "In the equation y = kx, the variable k represents the:", o: ["Constant of proportionality", "Dependent variable", "Sum", "Exponent"], a: 0, e: "K is the fixed ratio between y and x." },
+        { q: "Solve the equation: 2(x + 3) = 14.", o: ["2", "4", "7", "5"], a: 1, e: "\\( x + 3 = 7 \\), so \\( x = 4 \\)." },
+        { q: "Solve the equation: 5x + 2 = 3x + 12.", o: ["2", "5", "7", "10"], a: 1, e: "\\( 2x = 10 \\), so \\( x = 5 \\)." },
+        { q: "In a class of 30, 18 play football, 12 play basketball, and 5 play both. How many play at least one?", o: ["30", "25", "20", "15"], a: 1, e: "Using the inclusion-exclusion principle: \\( 18 + 12 - 5 = 25 \\)." },
+        { q: "A submarine is at -250m and descends another 75m. What is its new depth?", o: ["-175m", "-325m", "325m", "175m"], a: 1, e: "\\( -250 - 75 = -325 \\)." },
+        { q: "The temperature starts at 12°C and rises by 9°C. What is the final temperature?", o: ["3°C", "21°C", "-3°C", "20°C"], a: 1, e: "\\( 12 + 9 = 21 \\)." },
+        { q: "Calculate the distance between a point 1500m above sea level and 200m below sea level.", o: ["1300m", "1700m", "1500m", "200m"], a: 1, e: "The distance is \\( 1500 - (-200) = 1700 \\) meters." },
+        { q: "The ratio of Length to Width is 5:3. If the Width is 12, what is the Length?", o: ["15", "20", "25", "30"], a: 1, e: "Scale factor is \\( 12 / 3 = 4 \\). Length is \\( 5 \times 4 = 20 \\)." },
+        { q: "If 4 people require 2 cups of rice, how many cups are needed for 10 people?", o: ["4 cups", "5 cups", "6 cups", "8 cups"], a: 1, e: "Ratio is 0.5 cups per person. \\( 10 \times 0.5 = 5 \\)." },
+        { q: "A map has a scale of 1:100,000. How many kilometers does 5cm on the map represent?", o: ["5 km", "50 km", "500 km", "0.5 km"], a: 0, e: "\\( 5 \times 100,000 = 500,000 \\) cm, which equals 5 km." },
+        { q: "If 30 students out of 40 pass an exam, what is the pass percentage?", o: ["60%", "70%", "75%", "80%"], a: 2, e: "\\( 30 / 40 = 0.75 \\), which is 75%." },
+        { q: "A 20% discount is given on an item worth 30,000 Birr. How much is the discount?", o: ["3,000 Birr", "6,000 Birr", "24,000 Birr", "5,000 Birr"], a: 1, e: "\\( 0.20 \times 30,000 = 6,000 \\)." },
+        { q: "There are 1200 students in a school, and 45% are girls. How many boys are there?", o: ["540", "660", "600", "700"], a: 1, e: "Percentage of boys is 55%. \\( 0.55 \times 1200 = 660 \\)." },
+        { q: "A trader buys goods for 2000, pays 200 for transport, and sells for 2500. What is the profit?", o: ["500", "300", "700", "200"], a: 1, e: "Total cost is 2200. Profit = \\( 2500 - 2200 = 300 \\)." },
+        { q: "An item was sold for 1200 Birr at a 20% profit. What was the original Cost Price?", o: ["900 Birr", "1000 Birr", "1100 Birr", "800 Birr"], a: 1, e: "\\( 1200 / 1.20 = 1000 \\)." },
+        { q: "An item is marked at 15,000 Birr but sold at a 10% discount. What is the final price?", o: ["13,500 Birr", "14,000 Birr", "12,500 Birr", "14,500 Birr"], a: 0, e: "\\( 15,000 - 1,500 = 13,500 \\)." },
+        { q: "Find the interest on 5,000 Birr deposited for 4 years at a 7% simple interest rate.", o: ["350 Birr", "700 Birr", "1,400 Birr", "2,000 Birr"], a: 2, e: "\\( 5000 \times 0.07 \times 4 = 1,400 \\)." },
+        { q: "What is the total amount after 2 years for 10,000 Birr at an 8% simple interest rate?", o: ["10,800 Birr", "11,600 Birr", "12,000 Birr", "11,000 Birr"], a: 1, e: "Interest is 1600. Total = \\( 10,000 + 1,600 = 11,600 \\)." },
+        { q: "An item costs 8000 Birr and has a 15% VAT added. What is the final price?", o: ["8,120 Birr", "9,200 Birr", "9,500 Birr", "8,800 Birr"], a: 1, e: "\\( 8,000 \times 1.15 = 9,200 \\)." },
+        { q: "A business has a turnover of 100,000 Birr and a TOT rate of 2%. What is the tax amount?", o: ["200 Birr", "2,000 Birr", "20,000 Birr", "5,000 Birr"], a: 1, e: "Tax = \\( 0.02 \times 100,000 = 2,000 \\)." },
+        { q: "A borrower pays 2400 Birr in interest on a 20,000 loan for 1 year. What is the interest rate?", o: ["10%", "12%", "15%", "8%"], a: 1, e: "\\( 2400 / 20,000 = 0.12 \\), which is 12%." },
+        { q: "A 1000 Birr jacket is sold for 850 Birr. What is the loss percentage?", o: ["10%", "15%", "20%", "25%"], a: 1, e: "Loss is 150. \\( 150 / 1000 = 15\% \\)." },
+        { q: "If 50kg of Teff is sold for 4000 Birr and was bought for 3200 Birr, what is the profit per kg?", o: ["16 Birr", "80 Birr", "20 Birr", "10 Birr"], a: 0, e: "Total profit is 800. Profit per kg = \\( 800 / 50 = 16 \\)." },
+        { q: "A taxi charges 15 Birr base plus 10 Birr per km. Which equation models the total cost y?", o: ["y = 15x + 10", "y = 10x + 15", "y = 25x", "y = x + 25"], a: 1, e: "The base is the constant and the rate per km is the slope: y = 10x + 15." },
+        { q: "Using the taxi equation y = 10x + 15, what is the cost for a 5km trip?", o: ["50 Birr", "65 Birr", "75 Birr", "90 Birr"], a: 1, e: "\\( 10(5) + 15 = 65 \\)." },
+        { q: "The sum of a number and 15 is 42. What is the number?", o: ["25", "27", "30", "57"], a: 1, e: "\\( 42 - 15 = 27 \\)." },
+        { q: "If 3x - 7 = 20, what is the value of x?", o: ["7", "8", "9", "10"], a: 2, e: "\\( 3x = 27 \\), so \\( x = 9 \\)." },
+        { q: "A rectangle has a perimeter of 40 and a length of 12. What is its width?", o: ["8", "10", "6", "14"], a: 0, e: "\\( 2(12 + W) = 40 \Rightarrow 12 + W = 20 \Rightarrow W = 8 \\)." },
+        { q: "Three shirts cost the same as two trousers priced at 600 each. What is the cost of one shirt?", o: ["300 Birr", "400 Birr", "500 Birr", "200 Birr"], a: 1, e: "Total trousers cost 1200. One shirt = \\( 1200 / 3 = 400 \\)." },
+        { q: "Starting at (0,0), you move 4 units right and 3 units down. What are the coordinates?", o: ["(4, 3)", "(-4, 3)", "(4, -3)", "(-4, -3)"], a: 2, e: "Right increases x, down decreases y: (4, -3)." },
+        { q: "Two numbers are in a 3:4 ratio and their sum is 70. What is the smaller number?", o: ["30", "40", "20", "35"], a: 0, e: "\\( 3x + 4x = 70 \Rightarrow 7x = 70 \Rightarrow x = 10 \\). Smaller is \\( 3 \times 10 = 30 \\)." },
+        { q: "You earn 120 Birr per hour. how many hours are needed to earn 2,400 Birr?", o: ["15 hours", "20 hours", "25 hours", "30 hours"], a: 1, e: "\\( 2400 / 120 = 20 \\)." },
+        { q: "A car travels at 80km/h. How far does it travel in 2.5 hours?", o: ["160 km", "180 km", "200 km", "220 km"], a: 2, e: "\\( 80 \times 2.5 = 200 \\)." },
+        { q: "If A = {2, 4, 6} and B = {1, 2, 3}, what is the intersection of these sets?", o: ["{1, 2, 3, 4, 6}", "{2}", "{4, 6}", "Empty Set"], a: 1, e: "The only element common to both sets is 2." },
+        { q: "What is the ratio of 1 meter to 50 centimeters?", o: ["1:50", "2:1", "1:2", "5:1"], a: 1, e: "100 cm to 50 cm simplified is 2:1." },
+        { q: "If 25% of a number is 50, what is the full number?", o: ["100", "150", "200", "250"], a: 2, e: "\\( 50 / 0.25 = 200 \\)." },
+        { q: "Profit is determined by subtracting the Cost Price from the:", o: ["Loss", "Selling Price", "Discount", "VAT"], a: 1, e: "Selling Price minus Cost Price equals Profit." },
+        { q: "What is another mathematical name for the x-coordinate?", o: ["Ordinate", "Abscissa", "Origin", "Slope"], a: 1, e: "The x-coordinate is called the Abscissa; the y-coordinate is the Ordinate." },
+        { q: "Solve for x: 10 - x = 4.", o: ["14", "-6", "6", "4"], a: 2, e: "\\( 10 - 6 = 4 \\)." }
+    ];
+
+    let timer;
+    let timeLeft = 200 * 60;
+    let score = 0;
+    let answeredCount = 0;
+
+    function startQuiz() {
+        const name = document.getElementById('nameInput').value;
+        const id = document.getElementById('idInput').value;
+        if (!name || !id) return alert("Please provide your Name and ID to start.");
+
+        document.getElementById('student-info').innerText = `Examinee: ${name} | ID: ${id}`;
+        document.getElementById('screen-start').classList.remove('active');
+        document.getElementById('screen-quiz').classList.add('active');
+        
+        renderQuestions();
+        startTimer();
+    }
+
+    function startTimer() {
+        timer = setInterval(() => {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById('timer').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                showResults();
+            }
+        }, 1000);
+    }
+
+    function renderQuestions() {
+        const list = document.getElementById('question-list');
+        quizData.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.className = 'q-card';
+            card.innerHTML = `
+                <div class="q-text">${idx + 1}. ${item.q}</div>
+                <div class="options" id="opt-grp-${idx}">
+                    ${item.o.map((o, i) => `<button class="opt" onclick="handleChoice(${idx}, ${i})"><strong>${String.fromCharCode(65+i)}</strong>. ${o}</button>`).join('')}
+                </div>
+                <div class="explanation" id="exp-${idx}"><strong>Correct Answer Explanation:</strong> ${item.e}</div>
+            `;
+            list.appendChild(card);
+        });
+        if (window.MathJax) MathJax.typesetPromise();
+    }
+
+    window.handleChoice = (qIdx, choiceIdx) => {
+        const group = document.getElementById(`opt-grp-${qIdx}`);
+        const buttons = group.querySelectorAll('.opt');
+        const correctIdx = quizData[qIdx].a;
+        
+        buttons.forEach(b => b.disabled = true);
+        answeredCount++;
+
+        if (choiceIdx === correctIdx) {
+            buttons[choiceIdx].classList.add('correct');
+            score++;
+        } else {
+            buttons[choiceIdx].classList.add('wrong');
+            buttons[correctIdx].classList.add('correct');
+        }
+        
+        document.getElementById(`exp-${qIdx}`).style.display = 'block';
+    };
+
+    function showResults() {
+        clearInterval(timer);
+        const percent = Math.round((score / quizData.length) * 100);
+        document.getElementById('score-display').innerText = `${percent}%`;
+        document.getElementById('summary-text').innerHTML = `
+            <p><strong>Total Score:</strong> ${score} / ${quizData.length}</p>
+            <p><strong>Performance:</strong> ${percent >= 50 ? 'Passed' : 'Needs Review'}</p>
+        `;
+        
+        document.getElementById('screen-quiz').classList.remove('active');
+        document.getElementById('screen-result').classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function sendEmail() {
+        const name = document.getElementById('nameInput').value;
+        const id = document.getElementById('idInput').value;
+        const percent = Math.round((score / quizData.length) * 100);
+        const body = `Mathematics Assessment Result%0A------------------------%0AStudent: ${name}%0AID Number: ${id}%0AFinal Score: ${score}/100 (${percent}%)%0AStatus: ${percent >= 50 ? 'PASS' : 'FAIL'}`;
+        window.location.href = `mailto:mesayferedegn2@gmail.com?subject=Exam Result - ${name}&body=${body}`;
+    }
+</script>
+</body>
+</html>
